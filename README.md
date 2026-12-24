@@ -1,6 +1,6 @@
 
 # Balena Cloud Apps
-[![balena-cloud-apps](https://circleci.com/gh/b23prodtm/balena-cloud-apps.svg?style=shield)](https://app.circleci.com/pipelines/github/b23prodtm/balena-cloud-apps)
+[![CI](https://github.com/b23prodtm/balena-cloud-apps/actions/workflows/ci.yml/badge.svg)](https://github.com/b23prodtm/balena-cloud-apps/actions/workflows/ci.yml)
 
 **Description**
 Outil open-source en NodeJS pour faciliter le paramétrage et le déploiement de projets sur **Balena Cloud** (Raspberry Pi, Intel NUC, etc.). Ce module permet de packager des conteneurs pour des applications comme [balena-sound](https://github.com/balenalabs/balena-sound) ou [wifi-repeater](https://github.com/balenalabs-incubator/wifi-repeater).
@@ -100,17 +100,18 @@ balena_deploy test/build/ 5
    ```
    > Exécutez les tests locaux ou en CI pour valider les changements.
 
-2. **Incrémentez la version** :
-   ```bash
-   npm version patch  # ou minor/major
-   git push --tags && git push
-   ```
-   > ⚠️ **Bonnes pratiques** :
-   > - Validez toutes les modifications dans une PR.
-   > - Utilisez `npm version` pour gérer les versions (ex: `1.0.1`).
-
-3. **Déploiement automatique** :
-   > Après fusion dans `master`, GitHub détecte le nouveau tag et déclenche le déploiement via `.circleci/config.yml`.
+2. **Publication automatique** :
+   > Après fusion d'une PR dans `master`, le workflow GitHub Actions
+   > `.github/workflows/publish.yml` incrémente la version patch, crée le tag
+   > `vX.Y.Z` et publie le paquet sur NPM en OIDC trusted publishing
+   > (avec provenance). Tout échec de publication fait échouer le workflow.
+   > Pour un incrément minor/major, modifiez `version` dans `package.json`
+   > dans la PR : le workflow publiera alors cette version telle quelle.
+   >
+   > Prérequis unique (propriétaire du paquet, sur npmjs.com) : déclarer le
+   > trusted publisher GitHub Actions du paquet `balena-cloud-apps`
+   > (utilisateur `b23prodtm`, dépôt `balena-cloud-apps`, workflow
+   > `publish.yml`). CircleCI n'est plus utilisé.
 
 ---
 ## 📜 Fonctions CLI
