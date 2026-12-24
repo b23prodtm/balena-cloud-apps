@@ -6,7 +6,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "cd test && ./build-test.sh && exit 0"
+    "test": "cd test && bash ./build-test.sh && exit 0"
   },
   "bin": {
     "auto_reboot": "vendor/cni/auto_reboot.sh",
