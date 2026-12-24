@@ -1,6 +1,6 @@
 
 # Balena Cloud Apps
-[![balena-cloud-apps](https://circleci.com/gh/b23prodtm/balena-cloud-apps.svg?style=shield)](https://app.circleci.com/pipelines/github/b23prodtm/balena-cloud-apps)
+[![CI](https://github.com/b23prodtm/balena-cloud-apps/actions/workflows/ci.yml/badge.svg)](https://github.com/b23prodtm/balena-cloud-apps/actions/workflows/ci.yml)
 
 **Description**
 Outil open-source en NodeJS pour faciliter le paramétrage et le déploiement de projets sur **Balena Cloud** (Raspberry Pi, Intel NUC, etc.). Ce module permet de packager des conteneurs pour des applications comme [balena-sound](https://github.com/balenalabs/balena-sound) ou [wifi-repeater](https://github.com/balenalabs-incubator/wifi-repeater).
@@ -100,18 +100,33 @@ balena_deploy test/build/ 5
    ```
    > Exécutez les tests locaux ou en CI pour valider les changements.
 
-2. **Incrémentez la version** :
-   ```bash
-   npm version patch  # ou minor/major
-   git push --tags && git push
-   ```
-   > ⚠️ **Bonnes pratiques** :
-   > - Validez toutes les modifications dans une PR.
-   > - Utilisez `npm version` pour gérer les versions (ex: `1.0.1`).
-
-3. **Déploiement automatique** :
-   > Après fusion dans `master`, GitHub détecte le nouveau tag et déclenche le déploiement via `.circleci/config.yml`.
+2. **Publication automatique** :
+   > Après fusion d'une PR dans `master`, le workflow GitHub Actions
+   > `.github/workflows/publish.yml` incrémente la version patch, crée le tag
+   > `vX.Y.Z` et publie le paquet sur NPM en OIDC trusted publishing
+   > (avec provenance). Tout échec de publication fait échouer le workflow.
+   > Pour un incrément minor/major, modifiez `version` dans `package.json`
+   > dans la PR : le workflow publiera alors cette version telle quelle.
+   >
+   > Prérequis unique (propriétaire du paquet, sur npmjs.com) : déclarer le
+   > trusted publisher GitHub Actions du paquet `balena-cloud-apps`
+   > (utilisateur `b23prodtm`, dépôt `balena-cloud-apps`, workflow
+   > `publish.yml`). CircleCI n'est plus utilisé.
 
 ---
 ## 📜 Fonctions CLI
 Toutes les commandes sont enregistrées dans `package.json` et disponibles dans le `PATH` après installation.
+
+## Préparer un projet pour le bouton deploy balenaCloud
+
+Le bouton deploy de balenaCloud lit le `docker-compose.yml` racine tel
+quel, sans appliquer le filtre de substitution de balena-cloud-apps.
+Deux commandes couvrent ce chemin :
+
+- `balena_check [projet]` : vérifie le compose racine comme balenaCloud
+  le lira (placeholders `%%...%%` restants, champ `dockerfile:` non
+  résoluble, blocs `secrets:`, ports interpolés, absence de port 80).
+- `balena_prepare [projet] [--no-commit]` : génère les
+  `Dockerfile.armhf` / `Dockerfile.aarch64` / `Dockerfile.x86_64`,
+  réécrit le compose racine sans `dockerfile:` ni `secrets:`, le valide
+  avec `balena_check`, puis committe les fichiers générés.

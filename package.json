@@ -6,11 +6,13 @@
     "test": "test"
   },
   "scripts": {
-    "test": "cd test && ./build-test.sh && exit 0"
+    "test": "cd test && bash ./build-test.sh && exit 0"
   },
   "bin": {
     "auto_reboot": "vendor/cni/auto_reboot.sh",
+    "balena_check": "vendor/cni/balena_check.sh",
     "balena_deploy": "vendor/cni/balena_deploy.sh",
+    "balena_prepare": "vendor/cni/balena_prepare.sh",
     "balena_secrets": "vendor/cni/balena_secrets.sh",
     "clone_project": "vendor/cni/clone_project.sh",
     "docker_build": "vendor/cni/docker_build.sh",

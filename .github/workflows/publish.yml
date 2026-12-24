@@ -1,0 +1,93 @@
+name: Publish to NPM
+
+# After a pull request is merged into master, bump the patch version
+# (unless the merged change already bumped package.json, e.g. a manual
+# minor/major bump), tag it, and publish to NPM via OIDC trusted
+# publishing. Any failure is loud: no "|| true" anywhere in this file.
+#
+# One-time prerequisite (repository owner, on npmjs.com):
+#   Package "balena-cloud-apps" -> Settings -> Trusted Publisher ->
+#   GitHub Actions: organization/user "b23prodtm",
+#   repository "balena-cloud-apps", workflow "publish.yml".
+# Until that is declared, the publish step fails with an OIDC/auth error.
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Skip the version-bump commit this workflow itself pushes.
+    if: "!contains(github.event.head_commit.message, '[skip release]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - name: Ensure a recent npm (OIDC trusted publishing needs npm >= 11.5.1)
+        run: npm install -g npm@latest
+      - name: Run tests before publishing
+        run: |
+          git config --global user.email "b23prodtm@users.sourceforge.net"
+          git config --global user.name "B R T"
+          mkdir -p /tmp/balena-cloud-apps-bin
+          for script in vendor/cni/*.sh; do
+            ln -sf "$PWD/$script" "/tmp/balena-cloud-apps-bin/$(basename "$script" .sh)"
+          done
+          export PATH="/tmp/balena-cloud-apps-bin:$PWD/node_modules/.bin:$PATH"
+          npm install --ignore-scripts
+          npm test
+      - name: Bump patch version unless already bumped by the merged change
+        id: version
+        run: |
+          set -euo pipefail
+          current=$(node -pe "require('./package.json').version")
+          previous=$(git show HEAD^:package.json 2>/dev/null | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).version" || echo "")
+          if [ "$current" = "$previous" ]; then
+            npm version patch --no-git-tag-version
+            current=$(node -pe "require('./package.json').version")
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "package.json version already changed ($previous -> $current), keeping it"
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$current" >> "$GITHUB_OUTPUT"
+          echo "Publishing balena-cloud-apps@$current"
+      - name: Commit version bump and tag
+        if: steps.version.outputs.bumped == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json
+          git commit -m "chore(release): v${{ steps.version.outputs.version }} [skip release]"
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin HEAD:master
+          git push origin "v${{ steps.version.outputs.version }}"
+      - name: Tag manually bumped version
+        if: steps.version.outputs.bumped == 'false'
+        run: |
+          set -euo pipefail
+          if git rev-parse "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "Tag v${{ steps.version.outputs.version }} already exists"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "v${{ steps.version.outputs.version }}"
+            git push origin "v${{ steps.version.outputs.version }}"
+          fi
+      - name: Publish to NPM (OIDC trusted publishing, provenance)
+        run: npm publish --access public --provenance
