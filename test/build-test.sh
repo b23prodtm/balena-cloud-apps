@@ -90,6 +90,7 @@ done
 # balena_check: a compose the deploy button cannot read as-is must fail,
 # a clean one must pass.
 function test_balena_check() {
+  set -x
   local tmp
   tmp="$(mktemp -d)"
   cat > "$tmp/docker-compose.yml" <<'YAML'
