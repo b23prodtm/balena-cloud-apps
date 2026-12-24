@@ -35,10 +35,12 @@ jobs:
           fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org
       - name: Ensure a recent npm (OIDC trusted publishing needs npm >= 11.5.1)
-        run: npm install -g npm@latest
+        run: |
+          npm install -g npm@11
+          npm --version
       - name: Run tests before publishing
         run: |
           git config --global user.email "b23prodtm@users.sourceforge.net"
