@@ -65,7 +65,7 @@ EOF
 while IFS=: read -r line_no content; do
   [ -n "$line_no" ] || continue
   case "$content" in
-    *'${'*)
+    *"\${"*)
       report "$line_no" "port mapping uses \${...} interpolation; publish a fixed numeric port"
       ;;
   esac
