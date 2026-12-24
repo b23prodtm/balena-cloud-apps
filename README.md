@@ -116,3 +116,17 @@ balena_deploy test/build/ 5
 ---
 ## 📜 Fonctions CLI
 Toutes les commandes sont enregistrées dans `package.json` et disponibles dans le `PATH` après installation.
+
+## Préparer un projet pour le bouton deploy balenaCloud
+
+Le bouton deploy de balenaCloud lit le `docker-compose.yml` racine tel
+quel, sans appliquer le filtre de substitution de balena-cloud-apps.
+Deux commandes couvrent ce chemin :
+
+- `balena_check [projet]` : vérifie le compose racine comme balenaCloud
+  le lira (placeholders `%%...%%` restants, champ `dockerfile:` non
+  résoluble, blocs `secrets:`, ports interpolés, absence de port 80).
+- `balena_prepare [projet] [--no-commit]` : génère les
+  `Dockerfile.armhf` / `Dockerfile.aarch64` / `Dockerfile.x86_64`,
+  réécrit le compose racine sans `dockerfile:` ni `secrets:`, le valide
+  avec `balena_check`, puis committe les fichiers générés.
