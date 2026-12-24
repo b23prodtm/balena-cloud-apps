@@ -86,3 +86,42 @@ for r in "${!results[@]}"; do
       log_success_msg "test n°$n PASS"
     fi
 done
+
+# balena_check: a compose the deploy button cannot read as-is must fail,
+# a clean one must pass.
+function test_balena_check() {
+  local tmp
+  tmp="$(mktemp -d)"
+  cat > "$tmp/docker-compose.yml" <<'YAML'
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.%%BALENA_ARCH%%
+    secrets:
+      - app_secret
+    ports:
+      - "${WEB_PORT:-8080}:80"
+secrets:
+  app_secret:
+    file: ./secret.txt
+YAML
+  if bash "$vendord/balena_check.sh" "$tmp"; then
+    echo "balena_check should have rejected the faulty compose"
+    rm -rf "$tmp"
+    return 1
+  fi
+  cat > "$tmp/docker-compose.yml" <<'YAML'
+services:
+  web:
+    build:
+      context: ./web
+    ports:
+      - "80:80"
+YAML
+  bash "$vendord/balena_check.sh" "$tmp"
+  local rc=$?
+  rm -rf "$tmp"
+  return $rc
+}
+test_balena_check
