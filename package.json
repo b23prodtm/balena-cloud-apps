@@ -1,6 +1,6 @@
 {
   "name": "balena-cloud-apps",
-  "version": "1.2.4",
+  "version": "1.3.0",
   "description": "Shell scripts package to the containers native interface BalenaOS for the Raspberry Pi.",
   "directories": {
     "test": "test"
@@ -40,5 +40,20 @@
   "bugs": {
     "url": "https://github.com/b23prodtm/balena-cloud-apps/issues"
   },
-  "homepage": "https://github.com/b23prodtm/balena-cloud-apps#readme"
+  "homepage": "https://github.com/b23prodtm/balena-cloud-apps#readme",
+  "man": [
+    "./man/auto_reboot.1",
+    "./man/balena_check.1",
+    "./man/balena_deploy.1",
+    "./man/balena_prepare.1",
+    "./man/balena_secrets.1",
+    "./man/clone_project.1",
+    "./man/docker_build.1",
+    "./man/git_fix_issue.1",
+    "./man/git_fix_issue_close.1",
+    "./man/git_retag.1",
+    "./man/init_functions.1",
+    "./man/post_install.1",
+    "./man/update_templates.1"
+  ]
 }

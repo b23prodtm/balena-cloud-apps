@@ -1,0 +1,31 @@
+.TH BALENA_DEPLOY 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+balena_deploy \- Générer les fichiers par architecture et piloter build/déploiement balena ou Docker.
+.SH SYNOPSIS
+.B balena_deploy <projet|fichier\-du\-projet> [architecture] [cible...] [\-\-dry\-run] [\-\-no\-ssh]
+.br
+.B balena_deploy \-h|\-\-help
+.br
+.SH DESCRIPTION
+Charge `<architecture>.env` et `common.env` (fichiers shell sourcés), substitue `%%BALENA_ARCH%%`, `%%BALENA_MACHINE_NAME%%` et les variables nommées par `BALENA_PROJECTS_FLAGS`, génère `docker\-compose.<arch>`, copie ce compose vers `docker\-compose.yml`, génère chaque `Dockerfile.<arch>` et `build.<arch>.sh`, lie les `.env`, commente/décommente les blocs cross\-build/BuildKit/balena, puis exécute les cibles demandées dans l’ordre. Sans cible, il demande interactivement ; les cibles peuvent être enchaînées, par exemple `armhf 3 0`.
+.SH OPTIONS ET ARGUMENTS
+Architectures : `1|arm32*|armv7l|armhf`, `2|arm64*|aarch64`, `3|amd64|x86_64|i386`. Cibles : `1|\-\-local` (scan balena puis push vers l’appareil choisi), `2|\-\-balena` (choix d’une fleet balena, ou repli `git push \-uf balena branche:master`), `3|\-\-nobuild` (génération seule), `4|\-\-docker` (exécute `./build.<arch>.sh`), `5|\-\-push` (`git push \-\-recurse\-submodules=on\-demand`), `6|\-\-build\-deps` (images sous `deployment/images`), `0|\-\-exit`. `\-\-dry\-run` affiche les commandes passées par `run_cmd`. `\-\-no\-ssh` évite ssh\-agent/ssh\-add.
+.SH COMPORTEMENT PAR DÉFAUT
+SSH activé par défaut : démarre ssh\-agent si nécessaire et ajoute les clés privées trouvées sous `~/.ssh`. Architecture absente : question interactive, sauf `DEBIAN_FRONTEND=noninteractive` où `BALENA_ARCH` est relu dans `.env`. `BALENA_PROJECTS` définit les services ; `BALENA_PROJECTS_FLAGS` les variables substituées. `LOG` peut imposer le fichier journal.
+.SH EXEMPLES
+.B balena_deploy . armhf 3 0
+.br
+.B balena_deploy . aarch64 \-\-nobuild \-\-exit
+.br
+.B balena_deploy . x86_64 \-\-balena 0
+.br
+.B balena_deploy \-\-dry\-run \-\-no\-ssh . armhf 3 0
+.br
+.SH EFFETS DE BORD ET LIMITES
+Effets de bord importants : écrase les fichiers générés et `docker\-compose.yml`, crée des liens `.env`/`common.env`, des fichiers `.sed` et sauvegardes `.x.old`, source les `.env` comme du shell, évalue les noms de flags, et `cross_build_start` fait `git commit \-a` (tous les changements suivis) dans le projet et les sous\-projets concernés. Les cibles local/balena/push/build\-deps touchent le réseau et peuvent publier ou déployer ; le repli balena force le push. `\-\-dry\-run` n’est pas une simulation totale : journaux, `.sed`, redirections de génération et préparation SSH peuvent encore avoir lieu. Authentification balena/Docker/git requise selon la cible.
+.SH CODE DE SORTIE
+0 après `0|\-\-exit` ou fin normale ; 1 pour usage/architecture/fichier d’architecture invalide ; autres codes propagés par les commandes (`set \-Eeuo pipefail`), sauf erreurs explicitement tolérées.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

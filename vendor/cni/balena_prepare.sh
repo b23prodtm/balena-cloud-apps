@@ -26,7 +26,34 @@ for arg in "$@"; do
   case "$arg" in
     --no-commit) commit=0 ;;
     -h|--help)
-      printf 'Usage: balena_prepare [project_dir] [--no-commit]\n'
+      cat <<'EOF_BALENA_HELP'
+Usage :
+balena_prepare [projet] [--no-commit]
+balena_prepare -h|--help
+
+Préparer un projet pour le bouton deploy one-click de balenaCloud.
+
+Description :
+Pour armhf, aarch64 et x86_64, invoque `balena_deploy` afin de générer les fichiers par architecture. Si `docker-compose.template` existe, réécrit `docker-compose.yml` en retirant toutes les lignes `dockerfile:` et tous les blocs `secrets:` ; sinon conserve le compose existant. Lance ensuite `balena_check`. Par défaut, ajoute les compose/Dockerfile générés à l’index git et crée un commit s’il y a un changement.
+
+Options et arguments :
+`projet` : répertoire cible. `--no-commit` : ne pas committer. Une option inconnue est rejetée. Si plusieurs répertoires sont donnés, le dernier gagne.
+
+Comportement par défaut :
+Projet courant (`.`) et commit activé.
+
+Exemples :
+balena_prepare
+balena_prepare ./mon-projet --no-commit
+
+Effets de bord et limites :
+Modifie le projet et, sans `--no-commit`, crée un commit. Le retrait de `secrets:` change la sémantique : fournir les valeurs par variables de fleet/environnement. Les échecs des trois passes `balena_deploy` sont ignorés (`|| true`) ; seul `balena_check` décide du code final, donc vérifier les fichiers générés. Requiert `python3` et git pour le commit.
+
+Code de sortie :
+0 si `balena_check` passe ; 1 si des problèmes subsistent ; 2 pour usage/répertoire invalide ; autres erreurs propagées (`set -eu`).
+
+Licence : Apache-2.0. Page de manuel : man/balena_prepare.1
+EOF_BALENA_HELP
       exit 0
       ;;
     -*) printf 'balena_prepare: unknown option: %s\n' "$arg" >&2; exit 2 ;;

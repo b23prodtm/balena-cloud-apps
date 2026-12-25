@@ -44,33 +44,36 @@ run_cmd() {
 # Usage
 #######################################
 print_usage() {
-  cat <<EOF
-Usage: ${SCRIPT_NAME} <project_root|${BASH_SOURCE[0]}> [options] [target]
+  cat <<'EOF_BALENA_HELP'
+Usage :
+balena_deploy <projet|fichier-du-projet> [architecture] [cible...] [--dry-run] [--no-ssh]
+balena_deploy -h|--help
 
-Options:
-  --dry-run        Do not execute commands, only print them.
-  --no-ssh         Do not start ssh-agent or add keys.
-  -h, --help       Show this help and exit.
+Générer les fichiers par architecture et piloter build/déploiement balena ou Docker.
 
-Targets:
-  1, --local       Local Balena machine (balena push to scanned device).
-  2, --balena      Balena Cloud (balena fleet push or git push balena).
-  3, --nobuild     Only generate templates, no build.
-  4, --docker      Docker or docker-compose build.
-  5, --push        git push --recurse-submodules=on-demand.
-  6, --build-deps  Build deployment images dependencies.
-  0, --exit        Quit script.
+Description :
+Charge `<architecture>.env` et `common.env` (fichiers shell sourcés), substitue `%%BALENA_ARCH%%`, `%%BALENA_MACHINE_NAME%%` et les variables nommées par `BALENA_PROJECTS_FLAGS`, génère `docker-compose.<arch>`, copie ce compose vers `docker-compose.yml`, génère chaque `Dockerfile.<arch>` et `build.<arch>.sh`, lie les `.env`, commente/décommente les blocs cross-build/BuildKit/balena, puis exécute les cibles demandées dans l’ordre. Sans cible, il demande interactivement ; les cibles peuvent être enchaînées, par exemple `armhf 3 0`.
 
-Architecture:
-  1, arm32*, armv7l, armhf   -> ARMv7 (armhf)
-  2, arm64*, aarch64         -> ARMv8 (aarch64)
-  3, amd64, x86_64, i386     -> x86_64
+Options et arguments :
+Architectures : `1|arm32*|armv7l|armhf`, `2|arm64*|aarch64`, `3|amd64|x86_64|i386`. Cibles : `1|--local` (scan balena puis push vers l’appareil choisi), `2|--balena` (choix d’une fleet balena, ou repli `git push -uf balena branche:master`), `3|--nobuild` (génération seule), `4|--docker` (exécute `./build.<arch>.sh`), `5|--push` (`git push --recurse-submodules=on-demand`), `6|--build-deps` (images sous `deployment/images`), `0|--exit`. `--dry-run` affiche les commandes passées par `run_cmd`. `--no-ssh` évite ssh-agent/ssh-add.
 
-Environment:
-  BALENA_PROJECTS        Array of project directories (e.g. ./dir_one ./dir_two).
-  BALENA_PROJECTS_FLAGS  Array of variable names to substitute in templates.
+Comportement par défaut :
+SSH activé par défaut : démarre ssh-agent si nécessaire et ajoute les clés privées trouvées sous `~/.ssh`. Architecture absente : question interactive, sauf `DEBIAN_FRONTEND=noninteractive` où `BALENA_ARCH` est relu dans `.env`. `BALENA_PROJECTS` définit les services ; `BALENA_PROJECTS_FLAGS` les variables substituées. `LOG` peut imposer le fichier journal.
 
-EOF
+Exemples :
+balena_deploy . armhf 3 0
+balena_deploy . aarch64 --nobuild --exit
+balena_deploy . x86_64 --balena 0
+balena_deploy --dry-run --no-ssh . armhf 3 0
+
+Effets de bord et limites :
+Effets de bord importants : écrase les fichiers générés et `docker-compose.yml`, crée des liens `.env`/`common.env`, des fichiers `.sed` et sauvegardes `.x.old`, source les `.env` comme du shell, évalue les noms de flags, et `cross_build_start` fait `git commit -a` (tous les changements suivis) dans le projet et les sous-projets concernés. Les cibles local/balena/push/build-deps touchent le réseau et peuvent publier ou déployer ; le repli balena force le push. `--dry-run` n’est pas une simulation totale : journaux, `.sed`, redirections de génération et préparation SSH peuvent encore avoir lieu. Authentification balena/Docker/git requise selon la cible.
+
+Code de sortie :
+0 après `0|--exit` ou fin normale ; 1 pour usage/architecture/fichier d’architecture invalide ; autres codes propagés par les commandes (`set -Eeuo pipefail`), sauf erreurs explicitement tolérées.
+
+Licence : Apache-2.0. Page de manuel : man/balena_deploy.1
+EOF_BALENA_HELP
 }
 
 #######################################
@@ -81,6 +84,9 @@ parse_args() {
 
   while [ "$#" -gt 0 ]; do
     case $1 in
+      --local|--balena|--nobuild|--docker|--push|--build-deps|--exit)
+        positional+=("$1")
+        ;;
       --dry-run)
         DRY_RUN=1
         ;;
@@ -718,5 +724,14 @@ main() {
   select_arch "$ARCH"
   main_loop
 }
+
+for _arg in "$@"; do
+  case "$_arg" in
+    -h|--help)
+      print_usage
+      exit 0
+      ;;
+  esac
+done
 
 main "$@"

@@ -1,0 +1,25 @@
+.TH GIT_FIX_ISSUE 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+git_fix_issue \- Créer et basculer sur une branche `fix/issue\-<numéro>`.
+.SH SYNOPSIS
+.B git_fix_issue <numéro>
+.br
+.B git_fix_issue \-h|\-\-help
+.br
+.SH DESCRIPTION
+Source `init_functions` depuis le PATH, crée un journal, exécute `git branch fix/issue\-<numéro>` puis `git checkout fix/issue\-<numéro>` dans le dépôt courant.
+.SH OPTIONS ET ARGUMENTS
+`<numéro>` : suffixe de branche, sans validation de format. `DEBUG` non nul affiche les arguments ; `LOG` peut imposer le journal.
+.SH COMPORTEMENT PAR DÉFAUT
+Branche créée depuis HEAD courant.
+.SH EXEMPLES
+.B git_fix_issue 44
+.br
+.SH EFFETS DE BORD ET LIMITES
+Modifie l’état git local. Si la branche existe ou si le checkout échoue, le script continue et peut annoncer une étape non réalisée ; vérifier `git branch \-\-show\-current`. Aucun commit, push ou lien GitHub n’est créé.
+.SH CODE DE SORTIE
+0 dans la plupart des cas, y compris numéro absent ou échec git toléré ; erreurs de sourcing possibles.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

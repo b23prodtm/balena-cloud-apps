@@ -1,4 +1,42 @@
 #!/usr/bin/env bash
+
+print_help() {
+  cat <<'EOF_BALENA_HELP'
+Usage :
+balena_check [projet|fichier-compose]
+balena_check -h|--help
+
+Vérifier un compose racine comme le bouton deploy balenaCloud le lira.
+
+Description :
+Contrôle statique, sans substitution de template : placeholders `%%...%%`, valeurs `dockerfile:` non résolubles (`%%...%%` ou `Dockerfile.template`), blocs `secrets:`, ports interpolés `${...}` et absence de publication du port 80. Il ne parse pas le YAML et ne contacte pas balenaCloud.
+
+Options et arguments :
+`projet` : répertoire contenant `docker-compose.yml`. `fichier-compose` : chemin direct. Seul le premier argument est utilisé ; les suivants sont ignorés.
+
+Comportement par défaut :
+Sans argument, le répertoire courant (`.`) est utilisé.
+
+Exemples :
+balena_check
+balena_check ./mon-projet
+balena_check ./docker-compose.yml
+
+Effets de bord et limites :
+Lecture seule. Les expressions régulières peuvent manquer des formes YAML inhabituelles ou signaler un texte en commentaire. Un résultat propre ne garantit ni le build ni le démarrage.
+
+Code de sortie :
+0 si aucun problème ; 1 si des problèmes sont trouvés ; 2 si la cible ou le compose est introuvable.
+
+Licence : Apache-2.0. Page de manuel : man/balena_check.1
+EOF_BALENA_HELP
+}
+case "${1:-}" in
+  -h|--help)
+    print_help
+    exit 0
+    ;;
+esac
 # balena_check - lint a root docker-compose.yml the way the balenaCloud
 # one-click deploy button will read it: as-is, without any template
 # substitution (the balena-cloud-apps filter does not run on that path).

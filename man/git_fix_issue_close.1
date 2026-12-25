@@ -1,0 +1,25 @@
+.TH GIT_FIX_ISSUE_CLOSE 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+git_fix_issue_close \- Quitter et supprimer de force une branche `fix/issue\-<numéro>`, puis tirer la branche cible.
+.SH SYNOPSIS
+.B git_fix_issue_close <numéro> <branche\-cible>
+.br
+.B git_fix_issue_close \-h|\-\-help
+.br
+.SH DESCRIPTION
+Source `init_functions`, bascule sur `<branche\-cible>`, supprime `fix/issue\-<numéro>` avec `git branch \-D`, puis exécute `git pull`.
+.SH OPTIONS ET ARGUMENTS
+`<numéro>` : suffixe de la branche à supprimer. `<branche\-cible>` : branche à rejoindre avant suppression. `DEBUG` et `LOG` comme `git_fix_issue`.
+.SH COMPORTEMENT PAR DÉFAUT
+Aucune branche cible par défaut : la fournir explicitement.
+.SH EXEMPLES
+.B git_fix_issue_close 44 master
+.br
+.SH EFFETS DE BORD ET LIMITES
+Destructif localement : `\-D` supprime même une branche non mergée. `git pull` utilise le réseau et peut créer un merge/conflit. Les échecs git sont tolérés dans les messages ; vérifier branche, commits et état du dépôt. Ne ferme pas l’issue GitHub et ne supprime pas la branche distante.
+.SH CODE DE SORTIE
+0 dans la plupart des cas, y compris numéro absent ou échec git toléré ; erreurs de sourcing possibles.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).
