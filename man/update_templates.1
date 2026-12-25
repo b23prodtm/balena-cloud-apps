@@ -1,0 +1,27 @@
+.TH UPDATE_TEMPLATES 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+update_templates \- Régénérer les templates pour armhf, x86_64 et aarch64, puis committer le compose racine.
+.SH SYNOPSIS
+.B update_templates [projet]
+.br
+.B update_templates \-h|\-\-help
+.br
+.SH DESCRIPTION
+Pour chaque architecture `armhf`, `x86_64`, `aarch64`, appelle `balena_deploy <projet> <arch> 1 0 0` avec `0` sur stdin et sorties supprimées. Ajoute ensuite `<projet>/docker\-compose.yml` à l’index git du répertoire courant et crée un commit `Updated Templates`.
+.SH OPTIONS ET ARGUMENTS
+`projet` : répertoire cible, `.` par défaut.
+.SH COMPORTEMENT PAR DÉFAUT
+Trois architectures, commit git automatique du seul `docker\-compose.yml`.
+.SH EXEMPLES
+.B update_templates
+.br
+.B update_templates ./mon\-projet
+.br
+.SH EFFETS DE BORD ET LIMITES
+La cible numérique `1` de `balena_deploy` est le mode local : génération, commits automatiques éventuels et scan/push local peuvent être tentés, malgré les sorties supprimées. Les échecs ne sont pas propagés proprement (pas de `set \-e`) et les Dockerfile générés ne sont pas ajoutés par cette commande. Vérifier `git status`, les fichiers et le commit créé. Préférer `balena_prepare \-\-no\-commit` pour le bouton deploy, ou `balena_deploy <projet> <arch> 3 0` pour générer sans cible locale.
+.SH CODE DE SORTIE
+Code de la dernière commande git en pratique ; peut être 0 malgré un échec de génération.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

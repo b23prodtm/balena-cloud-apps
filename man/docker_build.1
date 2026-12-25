@@ -1,0 +1,29 @@
+.TH DOCKER_BUILD 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+docker_build \- Construire une image Docker multi\-architecture avec buildx.
+.SH SYNOPSIS
+.B docker_build <contexte> <image[:tag]> <architecture> [\-p|\-\-push] [\-l|\-\-load] [\-n|\-\-dry\-run]
+.br
+.B docker_build \-h|\-\-help
+.br
+.SH DESCRIPTION
+Mappe l’architecture vers une plateforme Docker, sélectionne ou crée le builder buildx `rootless\-multiarch`, puis lance `docker buildx build \-\-platform <plateforme> \-f Dockerfile.<architecture> \-t <image>:<tag> <contexte>`.
+.SH OPTIONS ET ARGUMENTS
+Architectures : `amd64|x86_64` → `linux/amd64`, `arm64|aarch64` → `linux/arm64`, `armv7hf|armv7|armhf` → `linux/arm/v7`, `armv6|rpi` → `linux/arm/v6`. `\-p|\-\-push` pousse après build. `\-l|\-\-load` charge dans le daemon local. `\-n|\-\-dry\-run` affiche la commande sans l’exécuter.
+.SH COMPORTEMENT PAR DÉFAUT
+Tag `latest` si absent. Sans `\-\-push` ni `\-\-load`, buildx peut ne produire qu’un cache de build. Builder `rootless\-multiarch` créé/sélectionné automatiquement.
+.SH EXEMPLES
+.B docker_build . moncompte/monimage:latest armhf
+.br
+.B docker_build ./web moncompte/web:1.0 aarch64 \-\-push
+.br
+.B docker_build . monimage x86_64 \-\-dry\-run
+.br
+.SH EFFETS DE BORD ET LIMITES
+Le nom de fichier est littéralement `Dockerfile.<architecture saisie>` : `amd64` cherche `Dockerfile.amd64`, pas `Dockerfile.x86_64` ; `arm64` cherche `Dockerfile.arm64`. Le parsing image/tag coupe au premier `:` et ne convient pas aux registres avec port ni aux digests. `\-\-dry\-run` inspecte/crée/sélectionne quand même le builder. `\-\-push` publie et exige une authentification registry ; `\-\-load` est limité aux builds mono\-plateforme compatibles.
+.SH CODE DE SORTIE
+0 en succès/aide ; 1 pour usage, architecture ou option invalide ; sinon code de Docker/buildx propagé (`set \-eu`).
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

@@ -1,6 +1,43 @@
 #!/usr/bin/env bash
 # Portable logging library with systemd autodetect
 
+if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
+  case "${1:-}" in
+    -h|--help)
+      cat <<'EOF_BALENA_HELP'
+Usage :
+. "$(command -v init_functions)"
+init_functions -h|--help
+
+Bibliothèque shell de journalisation à sourcer ; aide si exécutée directement.
+
+Description :
+Définit `log_daemon_msg`, `log_progress_msg`, `log_success_msg`, `log_failure_msg`, `log_debug` et `new_log`. Utilise `systemd-cat` si le binaire et le socket journal existent, sinon un format horodaté sur stdout. `new_log` crée un fichier sous `/tmp/log/<script>/<date>.log` et affiche son chemin.
+
+Options et arguments :
+Aucun argument fonctionnel en sourcing. `LOG_LEVEL=debug|info|warn|error` fixe le seuil ; `DEBUG=1` force `debug`. Exécutée directement avec `-h`/`--help`, affiche cette aide.
+
+Comportement par défaut :
+Niveau `info`. Journal systemd si disponible, sinon stdout.
+
+Exemples :
+. "$(command -v init_functions)"
+log_success_msg "terminé"
+LOG="$(new_log)"
+
+Effets de bord et limites :
+Ce n’est pas une commande métier : sourcer le fichier modifie l’environnement du shell appelant. Les arguments passés lors du sourcing par d’autres scripts ne sont pas interprétés. `new_log` ignore ses arguments et dérive le nom de `$0`.
+
+Code de sortie :
+0 en sourcing normal et pour l’aide directe ; `new_log` retourne 1 si le fichier journal ne peut pas être créé.
+
+Licence : Apache-2.0. Page de manuel : man/init_functions.1
+EOF_BALENA_HELP
+      exit 0
+      ;;
+  esac
+fi
+
 # ---------------------------------------------------------------------------
 # LOG LEVELS
 # ---------------------------------------------------------------------------

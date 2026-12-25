@@ -15,6 +15,44 @@ usage() {
     exit 1
 }
 
+print_help() {
+  cat <<'EOF_BALENA_HELP'
+Usage :
+docker_build <contexte> <image[:tag]> <architecture> [-p|--push] [-l|--load] [-n|--dry-run]
+docker_build -h|--help
+
+Construire une image Docker multi-architecture avec buildx.
+
+Description :
+Mappe l’architecture vers une plateforme Docker, sélectionne ou crée le builder buildx `rootless-multiarch`, puis lance `docker buildx build --platform <plateforme> -f Dockerfile.<architecture> -t <image>:<tag> <contexte>`.
+
+Options et arguments :
+Architectures : `amd64|x86_64` → `linux/amd64`, `arm64|aarch64` → `linux/arm64`, `armv7hf|armv7|armhf` → `linux/arm/v7`, `armv6|rpi` → `linux/arm/v6`. `-p|--push` pousse après build. `-l|--load` charge dans le daemon local. `-n|--dry-run` affiche la commande sans l’exécuter.
+
+Comportement par défaut :
+Tag `latest` si absent. Sans `--push` ni `--load`, buildx peut ne produire qu’un cache de build. Builder `rootless-multiarch` créé/sélectionné automatiquement.
+
+Exemples :
+docker_build . moncompte/monimage:latest armhf
+docker_build ./web moncompte/web:1.0 aarch64 --push
+docker_build . monimage x86_64 --dry-run
+
+Effets de bord et limites :
+Le nom de fichier est littéralement `Dockerfile.<architecture saisie>` : `amd64` cherche `Dockerfile.amd64`, pas `Dockerfile.x86_64` ; `arm64` cherche `Dockerfile.arm64`. Le parsing image/tag coupe au premier `:` et ne convient pas aux registres avec port ni aux digests. `--dry-run` inspecte/crée/sélectionne quand même le builder. `--push` publie et exige une authentification registry ; `--load` est limité aux builds mono-plateforme compatibles.
+
+Code de sortie :
+0 en succès/aide ; 1 pour usage, architecture ou option invalide ; sinon code de Docker/buildx propagé (`set -eu`).
+
+Licence : Apache-2.0. Page de manuel : man/docker_build.1
+EOF_BALENA_HELP
+}
+case "${1:-}" in
+  -h|--help)
+    print_help
+    exit 0
+    ;;
+esac
+
 # -----------------------------------------
 # BALENA_ARCH → docker platform
 # -----------------------------------------

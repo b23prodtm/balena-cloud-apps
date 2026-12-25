@@ -1,0 +1,25 @@
+.TH GIT_RETAG 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+git_retag \- Recréer un tag local sur HEAD et pousser les tags.
+.SH SYNOPSIS
+.B git_retag <tag>
+.br
+.B git_retag \-h|\-\-help
+.br
+.SH DESCRIPTION
+Exécute `git tag \-d <tag>`, `git tag <tag>` sur HEAD, puis `git push \-\-tags`. Si le push échoue, demande interactivement s’il faut forcer avec `git push \-\-tags \-f`.
+.SH OPTIONS ET ARGUMENTS
+`<tag>` : nom exact, par exemple `v1.3.0`. Aucune option hormis l’aide.
+.SH COMPORTEMENT PAR DÉFAUT
+Tag recréé sur HEAD courant ; push de tous les tags locaux, pas seulement celui\-ci.
+.SH EXEMPLES
+.B git_retag v1.3.0
+.br
+.SH EFFETS DE BORD ET LIMITES
+Destructif et réseau : déplace un tag existant et peut forcer tous les tags distants. Vérifier HEAD, remote et tags avant usage. Ne crée pas de GitHub Release et ne publie pas sur NPM.
+.SH CODE DE SORTIE
+0 sans argument après usage et en fin normale ; codes git propagés selon la dernière commande réussie/échouée.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

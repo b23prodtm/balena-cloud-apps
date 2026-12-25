@@ -5,9 +5,42 @@ TOPDIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # Usage
 usage() {
-  printf "%s\n" "Usage: ${BASH_SOURCE[0]} <dir> [--mount|-m] [-r] [-w] [-d <folder>]"
+  cat <<'EOF_BALENA_HELP'
+Usage :
+balena_secrets <projet> [-r|-e|-w] [-d <dossier>]
+balena_secrets -h|--help
+
+Lister, éditer ou transformer en fragments Dockerfile les secrets `.balena/secrets`.
+
+Description :
+Se place dans `<projet>` et lit les noms de fichiers de `.balena/secrets`. Sans option, affiche chaque secret masqué après ses trois premiers caractères. `-r` imprime un fragment `RUN --mount=type=secret,...` et des affectations lisant `/run/secrets/<nom>` ; `-e` ajoute `export` à ces affectations. `-w` demande pour chaque fichier s’il faut l’ouvrir dans `nano`.
+
+Options et arguments :
+`-r`/`-R` : fragment de montage/lecture. `-e`/`-E` : même fragment avec `export`. `-w`/`-W` : édition interactive. `-d <dossier>`/`-D <dossier>` : change le dossier lu pour l’affichage final. `-h`/`--help` : aide. Les formes combinées commençant par ces lettres sont reconnues par motifs, par exemple `-re`.
+
+Comportement par défaut :
+Dossier `.balena/secrets`, affichage masqué, aucun export.
+
+Exemples :
+balena_secrets .
+balena_secrets . -r
+balena_secrets . -e
+balena_secrets . -w
+
+Effets de bord et limites :
+Ne jamais committer les secrets. Même masqués, trois caractères sont divulgués à l’écran/journal. `-d` intervient après la collecte initiale des noms : il ne recharge pas la liste depuis le nouveau dossier, donc son usage est limité. `--mount`/`-m`, mentionnés dans l’ancien usage, ne sont pas implémentés. `-w` modifie les fichiers via `nano`. Le fragment généré doit être relu avant insertion dans un Dockerfile.
+
+Code de sortie :
+0 en usage normal et pour l’aide ; 1 si `.balena/secrets` est absent ou argument de lecture invalide ; autres erreurs propagées (`set -eu`).
+
+Licence : Apache-2.0. Page de manuel : man/balena_secrets.1
+EOF_BALENA_HELP
   exit 0
 }
+
+case "${1:-}" in
+  -h|--help) usage ;;
+esac
 
 if [ "$#" -lt 1 ]; then
   usage

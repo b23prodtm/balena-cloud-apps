@@ -156,3 +156,32 @@ YAML
   return 0
 }
 test_balena_prepare
+
+# CLI help/manuals: every bin command must display help and exit 0
+# without running its normal side effects.
+function test_cli_help() {
+  local script name output
+  for script in "$vendord"/*.sh; do
+    name="$(basename "$script" .sh)"
+    output="$(bash "$script" --help)"
+    case "$output" in
+      *"Usage"*) ;;
+      *)
+        echo "help output missing Usage for $name"
+        return 1
+        ;;
+    esac
+    if [ ! -f "$script_dir/../man/$name.1" ]; then
+      echo "manual page missing for $name"
+      return 1
+    fi
+    if ! grep -q "\"./man/$name.1\"" "$script_dir/../package.json"; then
+      echo "package.json man entry missing for $name"
+      return 1
+    fi
+  done
+  grep -q '"license": "Apache-2.0"' "$script_dir/../package.json"
+  grep -q 'Apache License' "$script_dir/../LICENSE"
+  grep -q 'Apache License, Version 2.0' "$script_dir/../NOTICE"
+}
+test_cli_help

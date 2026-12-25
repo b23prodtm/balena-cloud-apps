@@ -1,0 +1,27 @@
+.TH POST_INSTALL 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+post_install \- Initialiser le répertoire courant comme projet balena\-cloud\-apps.
+.SH SYNOPSIS
+.B post_install
+.br
+.B post_install \-h|\-\-help
+.br
+.SH DESCRIPTION
+Rend l’arbre courant inscriptible (`chmod \-R +w .`), exécute `npm init \-\-yes`, `npm link balena\-cloud\-apps`, copie `node_modules/balena\-cloud\-apps/test/build/*.env` dans le répertoire courant, détecte les dossiers contenant `Dockerfile*`, réécrit `BALENA_PROJECTS` dans `common.env` (sauvegarde `common.env.old`) et affiche `common.env`.
+.SH OPTIONS ET ARGUMENTS
+Aucun argument. `\-h`/`\-\-help` en premier argument affiche l’aide sans rien modifier.
+.SH COMPORTEMENT PAR DÉFAUT
+Répertoire courant, valeurs npm par défaut, projets détectés automatiquement.
+.SH EXEMPLES
+.B cd mon\-projet
+.br
+.B post_install
+.br
+.SH EFFETS DE BORD ET LIMITES
+Modifie permissions, `package.json`, liens npm et fichiers `.env` ; écrase les `.env` de même nom. Pas de `set \-e` : vérifier chaque résultat. Suppose le paquet accessible via npm link et `common.env` copié. La détection peut inclure des dossiers non pertinents ou des doublons.
+.SH CODE DE SORTIE
+0 en fin normale, même si des étapes intermédiaires ont échoué ; vérifier les fichiers produits.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

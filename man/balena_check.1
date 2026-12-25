@@ -1,0 +1,29 @@
+.TH BALENA_CHECK 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+balena_check \- Vérifier un compose racine comme le bouton deploy balenaCloud le lira.
+.SH SYNOPSIS
+.B balena_check [projet|fichier\-compose]
+.br
+.B balena_check \-h|\-\-help
+.br
+.SH DESCRIPTION
+Contrôle statique, sans substitution de template : placeholders `%%...%%`, valeurs `dockerfile:` non résolubles (`%%...%%` ou `Dockerfile.template`), blocs `secrets:`, ports interpolés `${...}` et absence de publication du port 80. Il ne parse pas le YAML et ne contacte pas balenaCloud.
+.SH OPTIONS ET ARGUMENTS
+`projet` : répertoire contenant `docker\-compose.yml`. `fichier\-compose` : chemin direct. Seul le premier argument est utilisé ; les suivants sont ignorés.
+.SH COMPORTEMENT PAR DÉFAUT
+Sans argument, le répertoire courant (`.`) est utilisé.
+.SH EXEMPLES
+.B balena_check
+.br
+.B balena_check ./mon\-projet
+.br
+.B balena_check ./docker\-compose.yml
+.br
+.SH EFFETS DE BORD ET LIMITES
+Lecture seule. Les expressions régulières peuvent manquer des formes YAML inhabituelles ou signaler un texte en commentaire. Un résultat propre ne garantit ni le build ni le démarrage.
+.SH CODE DE SORTIE
+0 si aucun problème ; 1 si des problèmes sont trouvés ; 2 si la cible ou le compose est introuvable.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

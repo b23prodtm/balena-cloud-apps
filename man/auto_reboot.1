@@ -1,0 +1,29 @@
+.TH AUTO_REBOOT 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+auto_reboot \- Surveiller le redémarrage requis par dpkg et gérer le service associé.
+.SH SYNOPSIS
+.B auto_reboot {start|stop|status|restart|install|uninstall}
+.br
+.B auto_reboot \-h|\-\-help
+.br
+.SH DESCRIPTION
+Service Debian/Ubuntu uniquement. `start` lance en arrière\-plan une boucle qui attend `/run/reboot\-required`, affiche le contenu éventuel de `/run/reboot\-required.dpkgs`, puis exécute `reboot`. `install` copie le script vers `/etc/init.d/auto_reboot` et active le service systemd ; `uninstall` le désactive et supprime le fichier init. `status` lit `/run/auto_reboot.pid`.
+.SH OPTIONS ET ARGUMENTS
+Aucune option hormis `\-h`/`\-\-help` en premier argument. Une action inconnue ou absente affiche l’usage historique.
+.SH COMPORTEMENT PAR DÉFAUT
+Configuration lue, si présents, dans `/etc/auto_reboot/auto_reboot.conf` puis `/usr/lib/systemd/system/auto_reboot.service.d/*.conf`. Ces fichiers sont sourcés comme du shell. Le répertoire de configuration et le répertoire systemd sont créés avant l’exécution de l’action.
+.SH EXEMPLES
+.B sudo auto_reboot install
+.br
+.B sudo auto_reboot start
+.br
+.B auto_reboot status
+.br
+.SH EFFETS DE BORD ET LIMITES
+Action système et potentiellement destructive : `start` peut redémarrer la machine sans confirmation dès que dpkg le demande. Droits root en pratique. Les fichiers de configuration sont du code shell et doivent être de confiance. `restart` suppose un PID valide ; `uninstall` ne supprime pas récursivement le répertoire systemd. Quand le script est invoqué directement sous le nom `auto_reboot.sh`, `install` cherche un frère nommé `auto_reboot` ; via le lien npm `auto_reboot`, ce nom existe.
+.SH CODE DE SORTIE
+0 en usage normal et pour une action inconnue ; 1 si `status` ne trouve pas le PID ; 3 hors Debian/Ubuntu. Les erreurs système peuvent interrompre le script (`set \-eu`).
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).

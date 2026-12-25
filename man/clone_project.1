@@ -1,0 +1,27 @@
+.TH CLONE_PROJECT 1 "balena-cloud-apps 1.3.0" "balena-cloud-apps" "Commandes utilisateur"
+.SH NOM
+clone_project \- Copier le squelette deployment/env d’un projet balena dans le répertoire courant.
+.SH SYNOPSIS
+.B clone_project <répertoire\-parent>
+.br
+.B clone_project \-h|\-\-help
+.br
+.SH DESCRIPTION
+Vérifie `<répertoire\-parent>/deployment`, copie ce dossier et les `*.env` du parent dans le répertoire courant, copie `docker\-compose.yml` vers `docker\-compose.template`, `Dockerfile` vers `Dockerfile.template`, puis copie `deploy.sh`. Tente ensuite `npm link balena\-cloud\-apps && npm update` si npm existe ; sinon tente `nvm install 19`.
+.SH OPTIONS ET ARGUMENTS
+Un seul argument : le répertoire parent contenant `deployment/`, les `.env` et `deploy.sh`.
+.SH COMPORTEMENT PAR DÉFAUT
+Destination : répertoire courant. Aucune confirmation avant écrasement.
+.SH EXEMPLES
+.B mkdir mon\-projet && cd mon\-projet
+.br
+.B clone_project ../projet\-modele
+.br
+.SH EFFETS DE BORD ET LIMITES
+Écrase les fichiers de même nom dans le répertoire courant. Pas de `set \-e` : une copie ou commande npm/nvm en échec n’arrête pas forcément la suite, donc vérifier le résultat. `npm link`/`npm update` et `nvm install` modifient l’environnement et peuvent utiliser le réseau. Le message historique parle de Node 19 ; ce n’est pas une garantie de compatibilité actuelle.
+.SH CODE DE SORTIE
+0 sans argument après affichage de l’usage et en fin normale ; 1 si `<parent>/deployment` est absent ; sinon souvent 0 malgré des erreurs intermédiaires.
+.SH LICENCE
+Apache License 2.0 (SPDX : Apache-2.0). Voir LICENSE et NOTICE.
+.SH VOIR AUSSI
+README.md du paquet balena-cloud-apps, balena_check(1), balena_deploy(1), balena_prepare(1).
